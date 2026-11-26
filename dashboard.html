@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 AI Resume Screening Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>AI Resume Screening</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn-primary" onclick="uploadResumes()">
+                    <i class="fas fa-upload"></i> Upload Resumes
+                </button>
+                <div class="user-profile">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Admin</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="showSection('dashboard')">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item" onclick="showSection('upload')">
+                <i class="fas fa-file-upload"></i>
+                <span>Upload & Parse</span>
+            </li>
+            <li class="nav-item" onclick="showSection('matching')">
+                <i class="fas fa-search"></i>
+                <span>Job Matching</span>
+            </li>
+            <li class="nav-item" onclick="showSection('chat')">
+                <i class="fas fa-comments"></i>
+                <span>AI Chat</span>
+            </li>
+            <li class="nav-item" onclick="showSection('analytics')">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analytics</span>
+            </li>
+            <li class="nav-item" onclick="showSection('candidates')">
+                <i class="fas fa-users"></i>
+                <span>Candidates</span>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="section-header">
+                <h2><i class="fas fa-tachometer-alt"></i> Dashboard Overview</h2>
+                <div class="refresh-btn" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="totalResumes">0</h3>
+                        <p>Total Resumes</p>
+                        <span class="metric-change positive">+12% this week</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="avgQuality">0.00</h3>
+                        <p>Avg Quality Score</p>
+                        <span class="metric-change positive">+5.2% improvement</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="biasAlerts">0</h3>
+                        <p>Bias Alerts</p>
+                        <span class="metric-change negative">-8% reduced</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 id="mlReady">0</h3>
+                        <p>ML Ready</p>
+                        <span class="metric-change positive">94.2% accuracy</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-pie"></i> Skills Distribution</h3>
+                    </div>
+                    <canvas id="skillsChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> Quality Trends</h3>
+                    </div>
+                    <canvas id="qualityChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-section">
+                <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+                <div class="activity-list" id="activityList">
+                    <div class="activity-item">
+                        <div class="activity-icon success">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p><strong>5 resumes</strong> parsed successfully</p>
+                            <span class="activity-time">2 minutes ago</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon info">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p><strong>Job matching</strong> completed for Senior Developer role</p>
+                            <span class="activity-time">5 minutes ago</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p><strong>Bias detected</strong> in 2 resumes</p>
+                            <span class="activity-time">10 minutes ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section id="upload" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-file-upload"></i> Upload & Parse Resumes</h2>
+            </div>
+
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-content">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop Resume Files</h3>
+                    <p>Support PDF, DOCX files</p>
+                    <button class="btn-primary" onclick="selectFiles()">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </button>
+                    <input type="file" id="fileInput" multiple accept=".pdf,.docx" style="display: none;">
+                </div>
+            </div>
+
+            <div class="parsing-options">
+                <h3>AI Parsing Options</h3>
+                <div class="options-grid">
+                    <label class="option-item">
+                        <input type="checkbox" checked>
+                        <span class="checkmark"></span>
+                        <div class="option-content">
+                            <strong>AI Entity Extraction</strong>
+                            <p>Extract names, companies, locations</p>
+                        </div>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox" checked>
+                        <span class="checkmark"></span>
+                        <div class="option-content">
+                            <strong>Bias Detection</strong>
+                            <p>Detect potential hiring bias</p>
+                        </div>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox" checked>
+                        <span class="checkmark"></span>
+                        <div class="option-content">
+                            <strong>Sentiment Analysis</strong>
+                            <p>Analyze resume tone and quality</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="progress-section" id="progressSection" style="display: none;">
+                <h3>Processing Resumes...</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">0% Complete</div>
+            </div>
+        </section>
+
+        <!-- Job Matching Section -->
+        <section id="matching" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-search"></i> AI Job Matching</h2>
+            </div>
+
+            <div class="matching-form">
+                <div class="form-group">
+                    <label>Job Description</label>
+                    <textarea id="jobDescription" placeholder="Paste the complete job description here..." rows="8"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Required Skills</label>
+                        <input type="text" id="requiredSkills" placeholder="Python, Machine Learning, AWS">
+                    </div>
+                    <div class="form-group">
+                        <label>Top Candidates</label>
+                        <select id="topCandidates">
+                            <option value="5">Top 5</option>
+                            <option value="10">Top 10</option>
+                            <option value="20">Top 20</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="advanced-options">
+                    <h4>Advanced Options</h4>
+                    <div class="slider-group">
+                        <label>Diversity Weight: <span id="diversityValue">10%</span></label>
+                        <input type="range" id="diversitySlider" min="0" max="50" value="10">
+                    </div>
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" id="enableML" checked>
+                            Enable ML Predictions
+                        </label>
+                        <label>
+                            <input type="checkbox" id="filterBias" checked>
+                            Filter Biased Resumes
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn-primary btn-large" onclick="findCandidates()">
+                    <i class="fas fa-search"></i> Find Best Candidates
+                </button>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <h3>🏆 Top Candidates</h3>
+                <div class="candidates-list" id="candidatesList"></div>
+            </div>
+        </section>
+
+        <!-- AI Chat Section -->
+        <section id="chat" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-comments"></i> AI Resume Chat</h2>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-suggestions">
+                    <h4>💡 Try these queries:</h4>
+                    <div class="suggestion-pills">
+                        <span class="pill" onclick="sendQuery(this.textContent)">Find Python developers with ML experience</span>
+                        <span class="pill" onclick="sendQuery(this.textContent)">Who has 5+ years experience?</span>
+                        <span class="pill" onclick="sendQuery(this.textContent)">What are the most popular skills?</span>
+                        <span class="pill" onclick="sendQuery(this.textContent)">Show bias analysis</span>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>Hello! I'm your AI assistant. Ask me anything about your resume database.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="Ask about your candidates..." onkeypress="handleChatEnter(event)">
+                    <button onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-bar"></i> Advanced Analytics</h2>
+            </div>
+
+            <div class="analytics-tabs">
+                <button class="tab-btn active" onclick="showAnalyticsTab('skills')">Skills Analysis</button>
+                <button class="tab-btn" onclick="showAnalyticsTab('quality')">Quality Metrics</button>
+                <button class="tab-btn" onclick="showAnalyticsTab('bias')">Bias Detection</button>
+                <button class="tab-btn" onclick="showAnalyticsTab('predictions')">ML Predictions</button>
+            </div>
+
+            <div class="analytics-content">
+                <div id="skillsAnalytics" class="analytics-tab active">
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <canvas id="skillsWordCloud"></canvas>
+                        </div>
+                        <div class="analytics-card">
+                            <canvas id="skillsBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="qualityAnalytics" class="analytics-tab">
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <canvas id="qualityHistogram"></canvas>
+                        </div>
+                        <div class="analytics-card">
+                            <canvas id="experienceQuality"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="biasAnalytics" class="analytics-tab">
+                    <div class="bias-summary">
+                        <div class="bias-card">
+                            <h4>⚖️ Bias Detection Summary</h4>
+                            <div id="biasSummary">
+                                <div class="bias-item">
+                                    <span class="bias-type">Age Bias</span>
+                                    <span class="bias-count">3 instances</span>
+                                </div>
+                                <div class="bias-item">
+                                    <span class="bias-type">Gender Bias</span>
+                                    <span class="bias-count">1 instance</span>
+                                </div>
+                                <div class="bias-item">
+                                    <span class="bias-type">Education Bias</span>
+                                    <span class="bias-count">2 instances</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="predictionsAnalytics" class="analytics-tab">
+                    <div class="predictions-grid">
+                        <div class="prediction-card">
+                            <h4>🤖 ML Model Status</h4>
+                            <div class="model-status">
+                                <div class="status-item">
+                                    <span>Model Accuracy</span>
+                                    <span class="status-value">94.2%</span>
+                                </div>
+                                <div class="status-item">
+                                    <span>Training Samples</span>
+                                    <span class="status-value">1,247</span>
+                                </div>
+                                <div class="status-item">
+                                    <span>Last Updated</span>
+                                    <span class="status-value">2 hours ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Candidates Section -->
+        <section id="candidates" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-users"></i> Candidate Database</h2>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search candidates..." id="candidateSearch">
+                </div>
+            </div>
+
+            <div class="candidates-table">
+                <table id="candidatesTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Skills</th>
+                            <th>Experience</th>
+                            <th>Quality Score</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="candidatesTableBody">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-robot fa-spin"></i>
+            <p>AI is processing...</p>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
